@@ -25,6 +25,7 @@ import Native from "./user/Native";
 import Notifications from "./user/notifications/Notifications";
 import { EditProfile } from "./user/profile";
 import { Sessions } from "./user/Sessions";
+import Keybinds from "./user/Keybinds";
 import { EditSubscription } from "./user/subscriptions";
 import { VoiceSettings } from "./user/voice/VoiceSettings";
 
@@ -80,6 +81,8 @@ const Config: SettingsConfiguration<{ server: Server }> = {
         return <EditSubscription />;
       case "native":
         return <Native />;
+      case "keybinds":
+        return <Keybinds />;
       case "voice":
         return <VoiceSettings />;
       case "notifications":
@@ -273,11 +276,13 @@ const Config: SettingsConfiguration<{ server: Server }> = {
               icon: <Symbol size={20}>notifications</Symbol>,
               title: <Trans>Notifications</Trans>,
             },
-            // {
-            //   id: "keybinds",
-            //   icon: <Symbol size={20}>keyboard</Symbol>,
-            //   title: t("app.settings.pages.keybinds.title"),
-            // },
+            {
+              id: "keybinds",
+              // global shortcuts need the desktop app
+              hidden: !window.native?.keybinds,
+              icon: <Symbol size={20}>keyboard</Symbol>,
+              title: <Trans>Keybinds</Trans>,
+            },
             {
               id: "language",
               icon: <Symbol size={20}>language</Symbol>,

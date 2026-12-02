@@ -13,6 +13,11 @@ declare type DesktopConfig = {
   spellchecker: boolean;
   hardwareAcceleration: boolean;
   discordRpc: boolean;
+  keybinds?: {
+    id: string;
+    action: "toggleMute" | "toggleDeafen" | "toggleWindow";
+    accelerator: string;
+  }[];
   windowState: {
     isMaximised: boolean;
   };
@@ -42,6 +47,19 @@ declare global {
       ): void;
       screenPickerCallback(idx: number, audio: boolean): void;
       isWayland?(): Promise<boolean>;
+      /** Global keybinds, available in newer versions of the desktop app */
+      keybinds?: {
+        onTrigger(
+          callback: (action: "toggleMute" | "toggleDeafen") => void,
+        ): () => void;
+        getStatus(): Promise<Record<string, boolean>>;
+        onStatus(
+          callback: (status: Record<string, boolean>) => void,
+        ): () => void;
+        suspend(): void;
+        resume(): void;
+        openSettings(): void;
+      };
     };
 
     desktopConfig: {

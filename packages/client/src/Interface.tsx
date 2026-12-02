@@ -5,6 +5,7 @@ import {
   Match,
   on,
   onCleanup,
+  onMount,
   Switch,
 } from "solid-js";
 
@@ -24,6 +25,7 @@ import {
   useBeforeLeave,
   useLocation,
 } from "@revolt/routing";
+import { useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
 import { LoadingScreen, useSnackbar } from "@revolt/ui";
@@ -46,6 +48,20 @@ const Interface = (props: { children: JSX.Element }) => {
   const { openModal, modals, remove } = useModals();
   const { isLoggedIn, isSwapping, lifecycle } = useClientLifecycle();
   const { pathname } = useLocation();
+  const voice = useVoice();
+
+  // global shortcuts of the desktop app (Settings > Keybinds)
+  onMount(() => {
+    const off = window.native?.keybinds?.onTrigger((action) => {
+      // only while in a call
+      if (!voice.room()) return;
+
+      if (action === "toggleMute") void voice.toggleMute();
+      else void voice.toggleDeafen();
+    });
+
+    if (off) onCleanup(off);
+  });
 
   useBeforeLeave((e) => {
     if (!e.defaultPrevented) {
